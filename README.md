@@ -90,14 +90,20 @@ page stays fully offline. Shape:
   ambient/orb background divs.
 - Quiz feedback is announced to screen readers: the explanation panel is a
   polite live region, so answering a question reads out the "Correct" /
-  "Not quite" verdict.
+  "Not quite" verdict and the explanation itself (the explanation text is
+  inserted when the answer locks in, so the live region announces it as it
+  appears).
 - Flashcard filter chips expose their state with `aria-pressed`, the domain
   tabs use `aria-selected`, and the notes table of contents is a labelled
   landmark (`aria-label="On this page"`).
+- Notes headings are focusable (`tabindex="-1"`), so a table-of-contents jump
+  moves keyboard focus to the heading as well as scrolling to it; heading ids
+  are unique across the page, with each markdown render carrying its own prefix.
 - Domain tabs support **Left / Right arrow keys** to move focus between the
   Notes and Quiz tabs (manual activation: Enter, Space, or click still selects).
-- The glossary "no terms match" message is a polite live region, so a search
-  with zero results is announced instead of silently emptying the list.
+- The glossary "no terms match" message is announced through a persistent,
+  screen-reader-only status element, so a search with zero results is
+  announced instead of silently emptying the list.
 - Switching views moves keyboard focus to the new view's heading, so keyboard
   and screen-reader users land on the content instead of staying on the nav button.
   Glossary is the exception: the search field takes focus on fine-pointer devices,
