@@ -30,11 +30,14 @@ Shortcuts are ignored while typing in a text field (e.g. glossary search), so ty
 ## Quiz mode
 
 Pick a domain to start a **25-question** session (questions can be shuffled).
-Each answer locks in immediately and reveals the correct choice with an
-explanation; when the session ends you get a score summary with your
-percentage. The closing message depends on your score: **80%+** earns
-"Strong finish.", **60–79%** gets "Good base. Keep sharpening.", and anything
-lower gets "Review, recall, retry."
+The four options inside each question are shuffled every session too, so the
+correct slot moves around instead of sitting on the same letter. Each answer
+locks in immediately and reveals the correct choice with an explanation; when
+the session ends you get a score summary with your percentage, plus a review
+list of every question — your pick, the correct answer where you missed, and
+the explanation — so the results double as a study pass. The closing message
+depends on your score: **80%+** earns "Strong finish.", **60–79%** gets
+"Good base. Keep sharpening.", and anything lower gets "Review, recall, retry."
 
 ## Study progress
 
@@ -60,8 +63,8 @@ questions, so you always know how deep into a session you are.
   session progress still resets on reload, so each visit starts fresh.
 - **Fonts degrade gracefully** — DM Sans / Manrope load from Google Fonts when
   online and fall back to system fonts offline.
-- **Shuffles are unbiased** — quiz questions and flashcards share one
-  Fisher-Yates `shuffle()` helper; the old random-comparator `sort()` did not
+- **Shuffles are unbiased** — quiz questions, quiz options and flashcards share
+  one Fisher-Yates `shuffle()` helper; the old random-comparator `sort()` did not
   produce uniform permutations.
 
 ## Content model
