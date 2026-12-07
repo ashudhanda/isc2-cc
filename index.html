@@ -220,7 +220,7 @@ function startQuiz(domainId,doShuffle=false){let d=DATA.domains.find(x=>x.id===d
  * heading on every paint, so keyboard users land on the new question after
  * Next replaces the button they just used (and on the first question when
  * a session starts). */
-function renderQuestion(){let qs=state.quizQuestions,d=DATA.domains.find(x=>x.id===state.quizDomain);if(state.qIndex>=qs.length){renderResult();return}let q=qs[state.qIndex];quiz.innerHTML=`<button class="back-link" id="exitQuiz"><span aria-hidden="true">←</span> Exit quiz</button><div class="quiz-shell"><div class="quiz-top"><span>${esc(d.name)}</span><b>Question ${state.qIndex+1} / ${qs.length}</b></div><div class="progress" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="${qs.length}" aria-valuenow="${state.qIndex+1}"><span style="width:${(state.qIndex+1)/qs.length*100}%"></span></div><article class="question-card"><span class="difficulty">${esc(q.difficulty||'Practice')}</span><h2>${esc(q.stem)}</h2><div class="options">${q.options.map((o,i)=>`<button class="option" data-opt="${i}"><span class="letter">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div><div class="explanation" id="explain" aria-live="polite"><b id="feedbackTitle"></b><span id="explainText"></span></div><div class="quiz-actions"><button class="btn primary" id="nextQ" hidden>${state.qIndex===qs.length-1?'See results':'Next question →'}</button></div></article></div>`;exitQuiz.onclick=()=>{state.quizQuestions=[];state.quizDomain=null;state.qIndex=0;state.qAnswers=[];renderQuizPicker()};quiz.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>answerQuestion(+b.dataset.opt));nextQ.onclick=()=>{state.qIndex++;renderQuestion();scrollTop()};let h=quiz.querySelector('h2');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}
+function renderQuestion(){let qs=state.quizQuestions,d=DATA.domains.find(x=>x.id===state.quizDomain);if(state.qIndex>=qs.length){renderResult();return}let q=qs[state.qIndex];quiz.innerHTML=`<button class="back-link" id="exitQuiz"><span aria-hidden="true">←</span> Exit quiz</button><div class="quiz-shell"><div class="quiz-top"><span>${esc(d.name)}</span><b>Question ${state.qIndex+1} / ${qs.length}</b></div><div class="progress" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="${qs.length}" aria-valuenow="${state.qIndex+1}"><span style="width:${(state.qIndex+1)/qs.length*100}%"></span></div><article class="question-card"><span class="difficulty">${esc(q.difficulty||'Practice')}</span><h2>${esc(q.stem)}</h2><div class="options">${q.options.map((o,i)=>`<button class="option" data-opt="${i}" aria-keyshortcuts="${i+1}"><span class="letter">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div><div class="explanation" id="explain" aria-live="polite"><b id="feedbackTitle"></b><span id="explainText"></span></div><div class="quiz-actions"><button class="btn primary" id="nextQ" hidden>${state.qIndex===qs.length-1?'See results':'Next question →'}</button></div></article></div>`;exitQuiz.onclick=()=>{state.quizQuestions=[];state.quizDomain=null;state.qIndex=0;state.qAnswers=[];renderQuizPicker()};quiz.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>answerQuestion(+b.dataset.opt));nextQ.onclick=()=>{state.qIndex++;renderQuestion();scrollTop()};let h=quiz.querySelector('h2');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}
 /* Lock in the answer on first click only: the !=null guard ignores repeat clicks,
  * every option is disabled, the correct option is always marked (choice gets 'wrong'
  * when it misses), the explanation reveals and Next unhides. Session counters bump once.
@@ -268,14 +268,16 @@ function renderFlashcards(reset=false){if(reset||!state.cardOrder.length){state.
 function flipCard(){if(!state.cardOrder.length)return;state.flipped=!state.flipped;flashcard.classList.toggle('flipped',state.flipped);let c=state.cardOrder[state.cardIndex];flashcard.setAttribute('aria-label',state.flipped?'Flip back to term':'Flip flashcard: '+c.front);if(state.flipped){state.studied.add(c._id);updateSession()}}
 /* Move the flashcard deck n steps (wrapping around), unflip, and re-render. */
 function moveCard(n){let len=state.cardOrder.length;if(!len)return;state.cardIndex=(state.cardIndex+n+len)%len;state.flipped=false;renderFlashcards()}
-/* Flashcard keyboard shortcuts (flashcards view only): ArrowLeft/ArrowRight move to
- * the previous/next card, Space flips the current card (preventDefault stops page
- * scrolling). They stay inert while typing in an input or textarea. Space is left
- * alone on a focused button, so it activates the button instead of flipping
- * the card. Enter flips a
- * focused card via the card's own onkeydown handler in renderFlashcards() — the
- * card is a div with role="button", so it has no native keyboard activation. */
-document.addEventListener('keydown',e=>{if(state.view!=='flashcards'||['INPUT','TEXTAREA'].includes(document.activeElement.tagName))return;if(e.key==='ArrowLeft')moveCard(-1);if(e.key==='ArrowRight')moveCard(1);if(e.key===' '&&document.activeElement.tagName==='BUTTON')return;if(e.key===' '){e.preventDefault();flipCard()}})
+/* Keyboard shortcuts, by view. Flashcards: ArrowLeft/ArrowRight move to the
+ * previous/next card, Space flips the current card (preventDefault stops page
+ * scrolling). Quiz: 1-4 (or A-D) answers the current question with that option.
+ * They stay inert while typing in an input or textarea. Space is left alone on
+ * a focused button, so it activates the button instead of flipping the card.
+ * Enter flips a focused card via the card's own onkeydown handler in
+ * renderFlashcards() — the card is a div with role="button", so it has no native
+ * keyboard activation. answerQuestion() itself ignores a repeat pick, so a key
+ * pressed after answering is a harmless no-op. */
+document.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA'].includes(document.activeElement.tagName))return;if(state.view==='flashcards'){if(e.key==='ArrowLeft')moveCard(-1);if(e.key==='ArrowRight')moveCard(1);if(e.key===' '&&document.activeElement.tagName==='BUTTON')return;if(e.key===' '){e.preventDefault();flipCard()}}else if(state.view==='quiz'){let k=['1','2','3','4'].indexOf(e.key);if(k<0)k='abcd'.indexOf(e.key.toLowerCase());if(k>=0&&state.quizQuestions.length&&state.qIndex<state.quizQuestions.length)answerQuestion(k)}})
 /* Paint the glossary view and its live-search list from DATA.glossary (144 terms).
  * The field is type="search": proper semantics, a search keyboard on mobile,
  * and a native clear button — a plain text input gives none of those.
