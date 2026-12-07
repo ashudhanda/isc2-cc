@@ -25,7 +25,11 @@ In flashcards view:
 - **← / →** — previous / next card
 - **Space / Enter** — flip the current card
 
-Shortcuts are ignored while typing in a text field (e.g. glossary search), so typing never flips or changes cards by accident.
+In quiz view:
+
+- **1–4 / A–D** — answer the current question with that option (a hint under the options says so)
+
+Shortcuts are ignored while typing in a text field (e.g. glossary search), so typing never flips a card or answers a question by accident.
 
 ## Quiz mode
 
@@ -88,6 +92,7 @@ page stays fully offline. Shape:
 
 - Full keyboard support in flashcards: **←/→** move between cards, **Space / Enter** flips
   the current card. Shortcuts pause while typing in a text field.
+- Quiz questions can also be answered from the keyboard: **1–4 / A–D** picks that option.
 - The glossary search field has a screen-reader-only label; decorative icons are
   hidden from assistive technology with `aria-hidden`, as are the decorative
   ambient/orb background divs.
