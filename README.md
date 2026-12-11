@@ -10,7 +10,8 @@ Interactive study website for the **ISC2 CC (Certified in Cybersecurity)** exam.
 - **Glossary** — 144 terms with live search (debounced, so typing doesn't re-render the list on every keystroke)
 - **Case study** — 10-part JavaSip story mapped to security concepts
 - **Quick study shortcuts** — the dashboard jumps straight into flashcards, quiz, glossary, or the JavaSip story
-- **Light/dark mode toggle** (follows device theme, choice remembered) with React Bits-inspired animations
+- **Light/dark mode toggle** (follows the device theme — including live OS
+  dark-mode switches — until you pick one manually; the choice is remembered) with React Bits-inspired animations
 
 ## Run it
 
@@ -29,13 +30,15 @@ In quiz view:
 
 - **1–4 / A–D** — answer the current question with that option (a hint under the options says so)
 
-Shortcuts are ignored while typing in a text field (e.g. glossary search), so typing never flips a card or answers a question by accident.
+Shortcuts are ignored while typing in a text field (e.g. glossary search), so typing never flips a card or answers a question by accident. Ctrl/Cmd/Alt combinations are left to the browser/OS (Ctrl+A still selects all), and holding Space flips a card once, not once per auto-repeat.
 
 ## Quiz mode
 
 Pick a domain to start a **25-question** session (questions can be shuffled).
 The four options inside each question are shuffled every session too, so the
-correct slot moves around instead of sitting on the same letter. Each answer
+correct slot moves around instead of sitting on the same letter. Leaving
+mid-question and coming back resumes exactly where you were — an answered
+question stays locked in with its explanation and Next button. Each answer
 locks in immediately and reveals the correct choice with an explanation; when
 the session ends you get a score summary with your percentage, plus a review
 list of every question — your pick, the correct answer where you missed, and
