@@ -37,6 +37,31 @@
 @media(max-width:900px){.shell{grid-template-columns:1fr}.rail{display:none}.main{padding:18px 18px calc(95px + env(safe-area-inset-bottom))}.topline{margin-bottom:14px}.bottom-nav{position:fixed;z-index:50;display:grid;grid-template-columns:repeat(5,1fr);bottom:10px;left:10px;right:10px;padding:7px 5px calc(7px + env(safe-area-inset-bottom));background:var(--nav);border:1px solid var(--line);border-radius:20px;backdrop-filter:blur(22px);box-shadow:0 18px 50px rgba(0,0,0,.25)}.bottom-btn{display:grid;justify-items:center;gap:3px;padding:5px 2px;font-size:9px;font-weight:800}.bottom-btn svg{width:19px;height:19px}.bottom-btn.active{color:var(--cyan)}.notes-layout{grid-template-columns:1fr}.toc{display:none}.quick-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:620px){.hero{min-height:410px;border-radius:23px;padding:26px 22px}.hero h1{font-size:43px}.hero-copy{font-size:15px}.stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(3){border-left:0;border-top:1px solid var(--line)}.stat:nth-child(4){border-top:1px solid var(--line)}.domain-grid,.glossary-list,.quiz-picker{grid-template-columns:1fr}.domain-card{min-height:176px}.page-head{display:block}.tabs{width:max-content;margin-top:17px}.flash-stage{height:410px}.flashcard .face{border-radius:22px}.filterbar .btn{margin-left:0}.story{padding-left:65px}.story-num{left:4px;width:41px;height:41px}.timeline:before{left:25px}.breakdown{grid-template-columns:1fr}.topline{justify-content:flex-start}.session-pill{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+/* Print: study notes, the glossary and quiz results are the pages worth
+ * paper. Drop the app chrome (rail, bottom nav, orbs, toggles, controls),
+ * force an ink-friendly light palette even in dark mode, and undo the
+ * screen-only states that would hide content on paper — .reveal elements
+ * sit at opacity:0 until scrolled into view, hero words start invisible,
+ * and the flashcard's back face is rotated away. Both card faces print,
+ * term above definition, so a printed deck still reads as Q&A. */
+@media print{
+:root,html[data-theme="dark"],html[data-theme="light"]{--bg:#fff;--bg2:#fff;--surface:#fff;--surface-solid:#fff;--surface2:#f4f4f4;--text:#111;--muted:#333;--line:#bbb;--nav:#fff;--shadow:none}
+*,*:before,*:after{animation:none!important;transition:none!important}
+body{background:#fff;color:#111}
+.rail,.bottom-nav,.ambient,.orb,.topline,.hero-actions,.quick-grid,.filterbar,.flash-controls,.key-hint,.quiz-actions,.result-actions,.back-link,.tabs,.toc,.tap-hint{display:none!important}
+.shell{display:block}
+.main{max-width:none;padding:0}
+.reveal,.split-word{opacity:1!important;transform:none!important;filter:none!important}
+.notes{border:0;padding:0;overflow:visible}
+.notes-layout{grid-template-columns:1fr}
+.table-wrap{overflow:visible}
+.notes table{min-width:0}
+.flash-stage{height:auto;perspective:none}
+.flashcard{transform:none!important}
+.face{position:static;transform:none!important;backface-visibility:visible;margin-bottom:14px;min-height:0}
+.term,.review-item,.story-card,.question-card,.domain-card,.picker{break-inside:avoid;box-shadow:none}
+.score-ring,.progress span,.option.correct,.option.wrong{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
