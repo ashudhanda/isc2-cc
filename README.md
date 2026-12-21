@@ -7,7 +7,7 @@ Interactive study website for the **ISC2 CC (Certified in Cybersecurity)** exam.
 - **5 domain sections** — concise notes + 25 practice questions each (125 total)
 - **Flashcards** — 169 cards with 3D flip animation, shuffle, and domain filters
 - **Quiz mode** — instant answer feedback with explanations, score summary
-- **Glossary** — 144 terms with live search (debounced, so typing doesn't re-render the list on every keystroke)
+- **Glossary** — 144 terms with live search (debounced, so typing doesn't re-render the list on every keystroke; punctuation is ignored, so "access-control" and "tcp-ip" still find their terms)
 - **Case study** — 10-part JavaSip story mapped to security concepts
 - **Quick study shortcuts** — the dashboard jumps straight into flashcards, quiz, glossary, or the JavaSip story
 - **Light/dark mode toggle** (follows the device theme — including live OS
@@ -18,6 +18,8 @@ Interactive study website for the **ISC2 CC (Certified in Cybersecurity)** exam.
 Open `index.html` in any browser — it's a single self-contained file, works offline. (The page loads DM Sans / Manrope from Google Fonts when online; without a connection it silently falls back to system fonts.)
 
 Or enable GitHub Pages: Settings → Pages → Deploy from branch → `main` → `/ (root)`.
+
+Notes, the glossary and quiz results print cleanly (Ctrl/Cmd+P): the print stylesheet drops the app chrome, forces a light palette, and prints both faces of a flashcard.
 
 ## Keyboard shortcuts
 
@@ -42,7 +44,7 @@ question stays locked in with its explanation and Next button. Each answer
 locks in immediately and reveals the correct choice with an explanation; when
 the session ends you get a score summary with your percentage, plus a review
 list of every question — your pick, the correct answer where you missed, and
-the explanation — so the results double as a study pass. The closing message
+the explanation — so the results double as a study pass. The results also break your score down by question difficulty (Straightforward / Medium / Tricky). The closing message
 depends on your score: **80%+** earns "Strong finish.", **60–79%** gets
 "Good base. Keep sharpening.", and anything lower gets "Review, recall, retry."
 
@@ -66,8 +68,10 @@ questions, so you always know how deep into a session you are.
   on top of the OS preference. The `theme-color` meta is updated on every
   toggle, so the browser chrome follows the manual choice instead of the OS
   preference. The theme choice is stored in `localStorage`
-  (guarded, so private mode just falls back to the OS preference); the
-  session progress still resets on reload, so each visit starts fresh.
+  (guarded, so private mode just falls back to the OS preference) and a
+  stored choice is applied before first paint, so a light choice on a
+  dark-OS device doesn't flash dark; the session progress still resets on
+  reload, so each visit starts fresh.
 - **Fonts degrade gracefully** — DM Sans / Manrope load from Google Fonts when
   online and fall back to system fonts offline.
 - **Shuffles are unbiased** — quiz questions, quiz options and flashcards share
@@ -110,11 +114,13 @@ page stays fully offline. Shape:
 - Notes headings are focusable (`tabindex="-1"`), so a table-of-contents jump
   moves keyboard focus to the heading as well as scrolling to it; heading ids
   are unique across the page, with each markdown render carrying its own prefix.
-- Domain tabs support **Left / Right arrow keys** to move focus between the
-  Notes and Quiz tabs (manual activation: Enter, Space, or click still selects).
-- The glossary "no terms match" message is announced through a persistent,
-  screen-reader-only status element, so a search with zero results is
-  announced instead of silently emptying the list.
+- Domain tabs support **Left / Right arrow keys** (plus **Home / End**) to move
+  focus between the Notes and Quiz tabs, with a roving tabindex so the tablist
+  is a single Tab stop (manual activation: Enter, Space, or click still selects).
+- Glossary searches announce their result through a persistent,
+  screen-reader-only status element — the match count while typing, or
+  "no terms match" — so results are never silently swapped under a
+  screen-reader user.
 - Switching views moves keyboard focus to the new view's heading, so keyboard
   and screen-reader users land on the content instead of staying on the nav button.
   Glossary is the exception: the search field takes focus on fine-pointer devices,
@@ -123,8 +129,13 @@ page stays fully offline. Shape:
   destroys the button just used), and opening a domain on its Quiz tab leaves
   focus on the first question instead of pulling it back to the domain heading.
 - The domain notes no longer repeat the domain name as a second h1 — the page
-  header already names the domain — and quiz picker names are spans, not headings
-  inside buttons (a heading is not valid button content).
+  header already names the domain — and names inside button-role elements
+  (quiz picker, dashboard domain tiles, the flashcard term) are styled spans,
+  not headings (a heading inside a button role is not exposed as a heading).
+- The flashcard face turned away from the reader is hidden from assistive
+  technology (`aria-hidden`) and the card exposes its flip state with
+  `aria-pressed`, so a screen reader cannot read the definition before the
+  flip defeats the recall the card exists for.
 - Focus follows the content everywhere a repaint destroys the control just used:
   opening a domain focuses its heading; starting a quiz and moving to the next
   question focus the question heading; exiting a quiz focuses the picker heading;
