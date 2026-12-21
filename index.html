@@ -15,6 +15,7 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
 <title>CC Study Website</title>
+<script>/* Apply a stored theme choice before the stylesheet paints: the main script pins data-theme only at the end of <body>, so a stored light choice on a dark-OS device would flash dark first (the prefers-color-scheme rules win until then). With no stored choice this does nothing — the media query and the main script handle it. */try{var t=localStorage.getItem('cc-theme');if(t==='dark'||t==='light'){document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='dark'?'#07101f':'#f4f7fb')}}catch(e){}</script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
 :root{color-scheme:light dark;--bg:#f4f7fb;--bg2:#eaf1fb;--surface:rgba(255,255,255,.72);--surface-solid:#fff;--surface2:rgba(238,244,252,.86);--text:#122033;--muted:#5b687b;--line:rgba(31,62,101,.13);--blue:#0878ef;--cyan:#00a7c8;--violet:#6f55d9;--green:#10966c;--red:#d24257;--yellow:#d88f18;--shadow:0 24px 70px rgba(47,74,111,.13);--nav:rgba(247,250,255,.88);--grid:rgba(36,93,154,.07)}
