@@ -32,7 +32,9 @@ In quiz view:
 
 - **1–4 / A–D** — answer the current question with that option (a hint under the options says so)
 
-Shortcuts are ignored while typing in a text field (e.g. glossary search), so typing never flips a card or answers a question by accident. Ctrl/Cmd/Alt combinations are left to the browser/OS (Ctrl+A still selects all), and holding Space flips a card once, not once per auto-repeat.
+Shortcuts are ignored while typing in a text field (e.g. glossary search), a select, or an editable region, so typing never flips a card or answers a question by accident. Ctrl/Cmd/Alt combinations are left to the browser/OS (Ctrl+A still selects all), and holding Space — or a quiz answer key — acts once, not once per auto-repeat.
+
+Pointer micro-interactions (magnetic buttons, spotlight cards) switch off when the device asks for reduced motion, same as the CSS animations.
 
 ## Quiz mode
 
