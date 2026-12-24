@@ -156,10 +156,10 @@ function md(text){const lines=String(text).replace(/\r/g,'').split('\n');const t
  * radial highlight (--mx/--my) with the cursor. addEffects() wires every new view
  * render, while revealObs fades .reveal elements in once (180px before they enter
  * the viewport) and then unobserves them. */
-function magnet(el){el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;el.style.transform=`translate(${x*.12}px,${y*.12}px)`});el.addEventListener('pointerleave',()=>el.style.transform='')}
+function magnet(el){if(mq('(prefers-reduced-motion: reduce)'))return;/* JS transforms ignore the CSS reduced-motion rules, so opt out here */el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;el.style.transform=`translate(${x*.12}px,${y*.12}px)`});let reset=()=>el.style.transform='';el.addEventListener('pointerleave',reset);el.addEventListener('pointercancel',reset)}
 /* Attach pointer micro-interactions (magnet + spotlight) and reveal-on-scroll
  * observers to freshly rendered content. Called once per view render. */
-function addEffects(root=document){root.querySelectorAll('.spotlight').forEach(el=>el.addEventListener('pointermove',e=>{let r=el.getBoundingClientRect();el.style.setProperty('--mx',e.clientX-r.left+'px');el.style.setProperty('--my',e.clientY-r.top+'px')}));root.querySelectorAll('.magnetic').forEach(magnet);root.querySelectorAll('.reveal').forEach(el=>revealObs.observe(el))}
+function addEffects(root=document){if(!mq('(prefers-reduced-motion: reduce)'))root.querySelectorAll('.spotlight').forEach(el=>el.addEventListener('pointermove',e=>{let r=el.getBoundingClientRect();el.style.setProperty('--mx',e.clientX-r.left+'px');el.style.setProperty('--my',e.clientY-r.top+'px')}));root.querySelectorAll('.magnetic').forEach(magnet);root.querySelectorAll('.reveal').forEach(el=>revealObs.observe(el))}
 /* One-shot reveal-on-scroll: a .reveal element gains .seen as soon as it is
  * within 180px below the viewport (threshold .01), then is unobserved so its
  * fade-in animation runs exactly once. addEffects() attaches it on every render. */
