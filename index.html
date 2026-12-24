@@ -129,8 +129,10 @@ let state={view:'dashboard',domain:1,domainTab:'notes',cardsFilter:0,cardOrder:[
  * injection. Every dynamic render path (inline(), md(), render*) passes through
  * esc first, so authored content can never break the markup or inject scripts. */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-/* Inline markdown subset: `code`, **bold**, *italic*. Runs after HTML-escaping. */
-function inline(s){return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>')}
+/* Inline markdown subset: `code`, **bold**, *italic*. Runs after HTML-escaping.
+ * Code spans are parked behind NUL placeholders first, so asterisks inside
+ * `code` stay literal instead of turning into bold/italic markup. */
+function inline(s){let codes=[];let out=esc(s).replace(/`([^`]+)`/g,(m,c)=>{codes.push(c);return '\u0000'+(codes.length-1)+'\u0000'});out=out.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>');return out.replace(/\u0000(\d+)\u0000/g,(m,i)=>'<code>'+codes[+i]+'</code>')}
 /* Tiny markdown renderer for domain notes and quiz explanations.
  * Supports #/##/### headings, -/* bulleted lists, 1. numbered lists,
  * > blockquotes, | tables, --- horizontal rules and inline() formatting.
