@@ -7,11 +7,12 @@ Interactive study website for the **ISC2 CC (Certified in Cybersecurity)** exam.
 - **5 domain sections** — concise notes + 25 practice questions each (125 total)
 - **Flashcards** — 169 cards with 3D flip animation, shuffle, and domain filters
 - **Quiz mode** — instant answer feedback with explanations, score summary
-- **Glossary** — 144 terms with live search (debounced, so typing doesn't re-render the list on every keystroke; punctuation is ignored, so "access-control" and "tcp-ip" still find their terms)
+- **Glossary** — 144 terms with live search (debounced, so typing doesn't re-render the list on every keystroke; punctuation is ignored, so "access-control" and "tcp-ip" still find their terms; each word matches at a word start, so "cia" does not hit Social Engineering, and apostrophes fold away, so "users" finds "user's". The query is kept when you switch views and come back)
 - **Case study** — 10-part JavaSip story mapped to security concepts
 - **Quick study shortcuts** — the dashboard jumps straight into flashcards, quiz, glossary, or the JavaSip story
 - **Light/dark mode toggle** (follows the device theme — including live OS
-  dark-mode switches — until you pick one manually; the choice is remembered) with React Bits-inspired animations
+  dark-mode switches — until you pick one manually; the choice is remembered
+  and syncs across open tabs) with React Bits-inspired animations
 
 ## Run it
 
@@ -49,6 +50,8 @@ list of every question — your pick, the correct answer where you missed, and
 the explanation — so the results double as a study pass. The results also break your score down by question difficulty (Straightforward / Medium / Tricky). The closing message
 depends on your score: **80%+** earns "Strong finish.", **60–79%** gets
 "Good base. Keep sharpening.", and anything lower gets "Review, recall, retry."
+Exiting a quiz returns you to where you started it — the domain's notes if you
+came from a domain's Quiz tab, the quiz picker otherwise.
 
 ## Study progress
 
@@ -74,7 +77,8 @@ questions, so you always know how deep into a session you are.
   stored choice is applied before first paint, so a light choice on a
   dark-OS device doesn't flash dark; the session progress still resets on
   reload, so each visit starts fresh.
-- **Fonts degrade gracefully** — DM Sans / Manrope load from Google Fonts when
+- **Fonts degrade gracefully** — DM Sans / Manrope load from Google Fonts
+  (preconnect + stylesheet link, so they fetch in parallel with parsing) when
   online and fall back to system fonts offline.
 - **Shuffles are unbiased** — quiz questions, quiz options and flashcards share
   one Fisher-Yates `shuffle()` helper; the old random-comparator `sort()` did not
@@ -148,3 +152,7 @@ page stays fully offline. Shape:
   quiz-picker buttons, back links, and the focusable flashcard itself.
 - `prefers-reduced-motion` disables all animations, and focus-visible outlines
   mark every interactive element for keyboard users.
+- Windows forced-colors (high contrast) mode restates colour-only state —
+  active chip/nav/tab, correct vs wrong quiz options, progress fills — with
+  system colours and outline styles, so it stays visible when backgrounds
+  and gradients are stripped.
