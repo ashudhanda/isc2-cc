@@ -50,6 +50,19 @@
  * sit at opacity:0 until scrolled into view, hero words start invisible,
  * and the flashcard's back face is rotated away. Both card faces print,
  * term above definition, so a printed deck still reads as Q&A. */
+/* Windows forced-colors (high contrast) strips backgrounds and gradients, so
+   state that is normally shown by colour alone — the active chip/nav/tab, a
+   correct vs wrong option, the progress fills, the score ring — would vanish.
+   Restate it with system colours and outline styles instead. */
+@media (forced-colors:active){
+.chip.active,.nav-btn.active,.tab.active,.bottom-btn.active{outline:2px solid Highlight;outline-offset:-2px}
+.btn.primary{border:1px solid ButtonText}
+.option.correct{outline:2px solid Highlight}
+.option.wrong{outline:2px dashed CanvasText}
+.progress,.microbar{border:1px solid CanvasText}
+.progress span,.microbar span{background:Highlight;forced-color-adjust:none}
+.score-ring{border:2px solid CanvasText}
+}
 @media print{
 :root,html[data-theme="dark"],html[data-theme="light"]{--bg:#fff;--bg2:#fff;--surface:#fff;--surface-solid:#fff;--surface2:#f4f4f4;--text:#111;--muted:#333;--line:#bbb;--nav:#fff;--shadow:none}
 *,*:before,*:after{animation:none!important;transition:none!important}
