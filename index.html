@@ -183,15 +183,19 @@ function md(text){const lines=String(text).replace(/\r/g,'').split('\n');const t
  * the viewport) and then unobserves them. */
 function magnet(el){if(mq('(prefers-reduced-motion: reduce)'))return;/* JS transforms ignore the CSS reduced-motion rules, so opt out here */el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;el.style.transform=`translate(${x*.12}px,${y*.12}px)`});let reset=()=>el.style.transform='';el.addEventListener('pointerleave',reset);el.addEventListener('pointercancel',reset)}
 /* Attach pointer micro-interactions (magnet + spotlight) and reveal-on-scroll
- * observers to freshly rendered content. Called once per view render. */
-function addEffects(root=document){if(!mq('(prefers-reduced-motion: reduce)'))root.querySelectorAll('.spotlight').forEach(el=>el.addEventListener('pointermove',e=>{let r=el.getBoundingClientRect();el.style.setProperty('--mx',e.clientX-r.left+'px');el.style.setProperty('--my',e.clientY-r.top+'px')}));root.querySelectorAll('.magnetic').forEach(magnet);root.querySelectorAll('.reveal').forEach(el=>revealObs.observe(el))}
+ * observers to freshly rendered content. Called once per view render.
+ * Every render replaces the view's DOM, so reveal elements from earlier
+ * renders are detached; the observer would keep them (and their subtrees)
+ * alive forever, so detached ones are unobserved before new ones attach. */
+const revealTracked=new Set();
+function addEffects(root=document){if(!mq('(prefers-reduced-motion: reduce)'))root.querySelectorAll('.spotlight').forEach(el=>el.addEventListener('pointermove',e=>{let r=el.getBoundingClientRect();el.style.setProperty('--mx',e.clientX-r.left+'px');el.style.setProperty('--my',e.clientY-r.top+'px')}));root.querySelectorAll('.magnetic').forEach(magnet);revealTracked.forEach(el=>{if(!el.isConnected){revealObs.unobserve(el);revealTracked.delete(el)}});root.querySelectorAll('.reveal').forEach(el=>{revealTracked.add(el);revealObs.observe(el)})}
 /* One-shot reveal-on-scroll: a .reveal element gains .seen as soon as it is
  * within 180px below the viewport (threshold .01), then is unobserved so its
  * fade-in animation runs exactly once. addEffects() attaches it on every render. */
 /* IntersectionObserver is created at script load, so on a browser without it
  * the constructor would throw and kill the whole script (blank page — the
  * dashboard is rendered by JS). Fall back to revealing elements at once. */
-const revealObs=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');revealObs.unobserve(e.target)}}),{threshold:.01,rootMargin:'0px 0px 180px 0px'}):{observe(el){el.classList.add('seen')}};
+const revealObs=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');revealObs.unobserve(e.target);revealTracked.delete(e.target)}}),{threshold:.01,rootMargin:'0px 0px 180px 0px'}):{observe(el){el.classList.add('seen')},unobserve(){}};
 /* Paints both navigation surfaces from the nav model: the desktop sidebar (sideNav)
  * and the mobile bottom bar (bottomNav). The active view button follows state.view;
  * every button is wired to show(). Re-rendered by show() on each view switch.
