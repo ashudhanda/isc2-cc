@@ -125,18 +125,21 @@ function setTheme(theme){document.documentElement.dataset.theme=theme;const dark
 function mq(q){return window.matchMedia?window.matchMedia(q).matches:false}
 function loadTheme(){try{let s=localStorage.getItem('cc-theme');if(s==='dark'||s==='light')return s}catch(e){}return mq('(prefers-color-scheme: dark)')?'dark':'light'}
 function saveTheme(theme){try{localStorage.setItem('cc-theme',theme)}catch(e){}}
+let manualTheme=false;/* A manual pick in this tab, remembered in memory as
+ * well as in storage: when saving throws (private mode), the stored-choice
+ * check alone would let a later OS theme switch override the pick. */
 setTheme(loadTheme());/* Follow live OS theme switches (e.g. scheduled dark mode) until the user
  * makes a manual choice: setTheme() pins data-theme, which overrides the
  * prefers-color-scheme CSS, so without this listener the page would keep
  * the load-time theme all session. A stored choice always wins. */
-if(window.matchMedia){let osTheme=window.matchMedia('(prefers-color-scheme: dark)'),onOsTheme=e=>{let stored=null;try{stored=localStorage.getItem('cc-theme')}catch(err){}if(stored!=='dark'&&stored!=='light')setTheme(e.matches?'dark':'light')};if(osTheme.addEventListener)osTheme.addEventListener('change',onOsTheme);else if(osTheme.addListener)osTheme.addListener(onOsTheme)}themeToggle.addEventListener('click',()=>{let next=document.documentElement.dataset.theme==='dark'?'light':'dark';saveTheme(next);setTheme(next)});
+if(window.matchMedia){let osTheme=window.matchMedia('(prefers-color-scheme: dark)'),onOsTheme=e=>{let stored=null;try{stored=localStorage.getItem('cc-theme')}catch(err){}if(!manualTheme&&stored!=='dark'&&stored!=='light')setTheme(e.matches?'dark':'light')};if(osTheme.addEventListener)osTheme.addEventListener('change',onOsTheme);else if(osTheme.addListener)osTheme.addListener(onOsTheme)}themeToggle.addEventListener('click',()=>{let next=document.documentElement.dataset.theme==='dark'?'light':'dark';manualTheme=true;saveTheme(next);setTheme(next)});
 /* Keep open tabs in step: toggling the theme in one tab fires a storage event
  * in the others (clearing site data fires one too, with key null — the stored
  * choice is gone, so the tab falls back to the OS preference), and a page
  * restored from the back/forward cache may have
  * missed that event while frozen — pageshow with persisted=true resyncs it.
  * loadTheme() re-reads the stored choice, so both paths land on the same theme. */
-window.addEventListener('storage',e=>{if(e.key==='cc-theme'||e.key===null)setTheme(loadTheme())});
+window.addEventListener('storage',e=>{if(e.key==='cc-theme'||e.key===null){manualTheme=e.key==='cc-theme';setTheme(loadTheme())}});
 window.addEventListener('pageshow',e=>{if(e.persisted)setTheme(loadTheme())});
 /* Decorative inline-SVG icon set (aria-hidden): keyed by name, shared by the
  * nav, the theme toggle, and the view renderers — no external icon font needed. */
