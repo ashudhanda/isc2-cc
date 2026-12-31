@@ -75,8 +75,11 @@ questions, so you always know how deep into a session you are.
   preference. The theme choice is stored in `localStorage`
   (guarded, so private mode just falls back to the OS preference) and a
   stored choice is applied before first paint, so a light choice on a
-  dark-OS device doesn't flash dark; the session progress still resets on
-  reload, so each visit starts fresh.
+  dark-OS device doesn't flash dark. A manual pick holds for the session
+  even when saving it fails (private mode), so a later OS theme switch does
+  not override it, and clearing site data in another tab resyncs open tabs
+  back to the OS preference; the session progress still resets on reload, so
+  each visit starts fresh.
 - **Fonts degrade gracefully** — DM Sans / Manrope load from Google Fonts
   (preconnect + stylesheet link, so they fetch in parallel with parsing) when
   online and fall back to system fonts offline.
@@ -109,11 +112,12 @@ page stays fully offline. Shape:
 - The glossary search field has a screen-reader-only label; decorative icons are
   hidden from assistive technology with `aria-hidden`, as are the decorative
   ambient/orb background divs.
-- Quiz feedback is announced to screen readers: the explanation panel is a
-  polite live region, so answering a question reads out the "Correct" /
-  "Not quite" verdict and the explanation itself (the explanation text is
-  inserted when the answer locks in, so the live region announces it as it
-  appears).
+- Quiz feedback is announced to screen readers through a persistent
+  screen-reader-only status region, so answering a question reads out the
+  "Correct" / "Not quite" verdict and the explanation itself. (The visible
+  explanation box is `display: none` until it shows, and a live region that
+  was hidden when its text changed is not reliably announced, so the box
+  itself does not carry the announcement.)
 - Flashcard filter chips expose their state with `aria-pressed`, the domain
   tabs use `aria-selected`, and the notes table of contents is a labelled
   landmark (`aria-label="On this page"`).
